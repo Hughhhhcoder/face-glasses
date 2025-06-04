@@ -150,9 +150,14 @@ function getTouchDist(e) {
 }
 
 function onDragStart(e) {
-  if (!glassesImg.value) return;
+  console.log('onDragStart triggered');
+  if (!glassesImg.value) {
+    console.log('onDragStart: glassesImg is null, returning');
+    return;
+  }
   if (e.touches && e.touches.length === 2) {
     lastPointerDist = getTouchDist(e);
+    console.log('onDragStart: two-finger touch detected for scaling');
     return;
   }
   const rect = canvas.value.getBoundingClientRect();
@@ -162,28 +167,41 @@ function onDragStart(e) {
   const x = (pointer.x - rect.left) / scale;
   const y = (pointer.y - rect.top) / scale;
 
+  console.log(`onDragStart: pointer raw: (${pointer.x}, ${pointer.y}), canvas rect: (${rect.left}, ${rect.top}), scale: ${scale}, scaled pointer: (${x}, ${y})`);
+
   const { x: gx, y: gy, w, h } = glassesPos.value;
+  console.log(`onDragStart: glassesPos: (${gx}, ${gy}) w: ${w}, h: ${h}`);
+
   if (x >= gx && x <= gx + w && y >= gy && y <= gy + h) {
     dragging.value = true;
     dragOffset.value = { x: x - gx, y: y - gy };
+    console.log(`onDragStart: started dragging, dragOffset: (${dragOffset.value.x}, ${dragOffset.value.y})`);
+  } else {
+    console.log('onDragStart: click is outside glasses bounds');
   }
 }
 
 function onDrag(e) {
+  console.log('onDrag triggered');
   if (e.touches && e.touches.length === 2) {
     // 缩放
     const dist = getTouchDist(e);
+    console.log(`onDrag: two-finger touch detected, dist: ${dist}`);
     if (lastPointerDist && dist) {
       const scaleDelta = dist / lastPointerDist;
       glassesPos.value.w *= scaleDelta;
       glassesPos.value.h *= scaleDelta;
       lastPointerDist = dist;
+      console.log(`onDrag: scaling glasses, new size: (${glassesPos.value.w}, ${glassesPos.value.h})`);
       draw();
     }
     e.preventDefault();
     return;
   }
-  if (!dragging.value) return;
+  if (!dragging.value) {
+    console.log('onDrag: not dragging, returning');
+    return;
+  }
   e.preventDefault();
   const rect = canvas.value.getBoundingClientRect();
   const pointer = getPointer(e);
@@ -192,14 +210,19 @@ function onDrag(e) {
   const x = (pointer.x - rect.left) / scale;
   const y = (pointer.y - rect.top) / scale;
 
+  console.log(`onDrag: pointer raw: (${pointer.x}, ${pointer.y}), canvas rect: (${rect.left}, ${rect.top}), scale: ${scale}, scaled pointer: (${x}, ${y})`);
+
   glassesPos.value.x = x - dragOffset.value.x;
   glassesPos.value.y = y - dragOffset.value.y;
+  console.log(`onDrag: updated glassesPos: (${glassesPos.value.x}, ${glassesPos.value.y})`);
   draw();
 }
 
 function onDragEnd(e) {
+  console.log('onDragEnd triggered');
   dragging.value = false;
   lastPointerDist = null;
+  console.log('onDragEnd: dragging set to false');
 }
 
 // 鼠标滚轮缩放
